@@ -16,25 +16,17 @@ internal class DetektComposeKtConfig(private val config: Config) : ComposeKtConf
     private fun <T : Any> valueOrPut(key: String, value: () -> T?): T? = cache.getOrPut(key) { value() } as? T
 
     override fun getInt(key: String, default: Int): Int =
-        valueOrPut(key) { config.valueOrDefault(key, default) } ?: default
+        valueOrPut(key) { config.valueOrNull(key, Int::class) } ?: default
 
     override fun getString(key: String, default: String?): String? =
-        valueOrPut(key) {
-            if (default == null) {
-                config.valueOrNull(key)
-            } else {
-                config.valueOrDefault(key, default)
-            }
-        }
+        valueOrPut(key) { config.valueOrNull(key, String::class) ?: default }
 
     override fun getList(key: String, default: List<String>): List<String> =
         valueOrPut(key) {
-            try {
-                // Try to get as a list first (detekt 2.0 native list support)
-                config.valueOrNull<List<String>>(key)
-            } catch (e: ClassCastException) {
-                // Fall back to string parsing for backward compatibility
-                config.valueOrNull<String>(key)?.split(',', ';')?.map { it.trim() }?.filter { it.isNotEmpty() }
+            when (val value = config.valueOrNull(key, Any::class)) {
+                is List<*> -> value.map { it.toString() }
+                is String -> value.split(',', ';').map { it.trim() }.filter { it.isNotEmpty() }
+                else -> null
             } ?: default
         } ?: default
 
@@ -42,5 +34,5 @@ internal class DetektComposeKtConfig(private val config: Config) : ComposeKtConf
         valueOrPut(key) { getList(key, default.toList()).toSet() } ?: default
 
     override fun getBoolean(key: String, default: Boolean): Boolean =
-        valueOrPut(key) { config.valueOrDefault(key, default) } ?: default
+        valueOrPut(key) { config.valueOrNull(key, Boolean::class) } ?: default
 }

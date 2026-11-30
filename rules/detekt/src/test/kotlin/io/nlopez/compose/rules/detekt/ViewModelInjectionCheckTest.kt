@@ -14,6 +14,7 @@ class ViewModelInjectionCheckTest {
     private val testConfig =
         TestConfig(
             "viewModelFactories" to listOf("bananaViewModel", "potatoViewModel"),
+            "autoCorrect" to false,
         )
     private val rule = ViewModelInjectionCheck(testConfig)
 

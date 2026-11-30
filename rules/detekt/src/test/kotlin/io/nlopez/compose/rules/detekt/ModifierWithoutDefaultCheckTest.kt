@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 package io.nlopez.compose.rules.detekt
 
-import dev.detekt.api.Config
 import dev.detekt.api.SourceLocation
 import dev.detekt.test.TestConfig
 import dev.detekt.test.lint
@@ -17,7 +16,7 @@ import org.junit.jupiter.api.Test
 
 class ModifierWithoutDefaultCheckTest {
 
-    private val rule = ModifierWithoutDefaultCheck(Config.empty)
+    private val rule = ModifierWithoutDefaultCheck(TestConfig("autoCorrect" to false))
 
     @Test
     fun `errors when a Composable has modifiers but without default values`() {

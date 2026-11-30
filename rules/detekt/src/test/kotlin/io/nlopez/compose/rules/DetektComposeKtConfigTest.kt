@@ -13,6 +13,7 @@ class DetektComposeKtConfigTest {
             "myString" to "abcd",
             "myList" to "a,b,c,a",
             "myList2" to "a , b , c,a",
+            "myList3" to listOf("a", "b", "c", "a"),
             "mySet" to "a,b,c,a,b,c",
             "mySet2" to "  a, b,c ,a  , b  ,  c ",
             "myBool" to true,
@@ -36,6 +37,7 @@ class DetektComposeKtConfigTest {
     fun `returns lists from Config, and default values when unset`() {
         assertThat(config.getList("myList", emptyList())).containsExactly("a", "b", "c", "a")
         assertThat(config.getList("myList2", emptyList())).containsExactly("a", "b", "c", "a")
+        assertThat(config.getList("myList3", emptyList())).containsExactly("a", "b", "c", "a")
         assertThat(config.getList("myOtherList", listOf("a"))).containsExactly("a")
     }
 
